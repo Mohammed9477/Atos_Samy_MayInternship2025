@@ -10,7 +10,7 @@ public final class LoadProperties {
     public static final String URL = environmentSetup.getProperty("URL");
     public static final String BROWSER = environmentSetup.getProperty("Browser");
     public static final String SignInDataPath = environmentSetup.getProperty("SignInDataPath");
-    public static final String ContactUSDataPath = environmentSetup.getProperty("ContactUsDataPath");
+    public static final String ContactUSDataPath = environmentSetup.getProperty("ContactUSDataPath");
     public static final String SignUpDataPath = environmentSetup.getProperty("SignUpDataPath");
     public static final String ProductDataPath = environmentSetup.getProperty("ProductDataPath");
     public static final String CheckoutDataPath = environmentSetup.getProperty("CheckoutDataPath");

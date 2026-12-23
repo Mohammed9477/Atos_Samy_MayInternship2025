@@ -14,75 +14,52 @@ import java.util.HashMap;
 import java.util.Map;
 
 public class DriverManger {
-      static WebDriver driver ;
-     // get it from properities file
-      static String BrowserName= LoadProperties.BROWSER;
-      static String URL=LoadProperties.URL;
-      static ChromeOptions options = new ChromeOptions();
-      private static final String downloadPath = System.getProperty("user.home") + File.separator + "Downloads";
+    private static final ThreadLocal<WebDriver> driver = new ThreadLocal<>();
+    private static final String BrowserName = System.getProperty("browser", LoadProperties.BROWSER);
+    private static final String URL = System.getProperty("url", LoadProperties.URL);
+    private static final String downloadPath = System.getProperty("user.home") + File.separator + "Downloads";
 
-    public  static  void initiation() {
+    public static void initiation() {
+        WebDriver webDriver;
+        String browser = BrowserName == null ? "chrome" : BrowserName.trim();
 
-        if (BrowserName.trim().equalsIgnoreCase("chrome")) {
+        if (browser.equalsIgnoreCase("chrome")) {
             WebDriverManager.chromedriver().setup();
-            //String downloadPath = System.getProperty("Mohamed Samy") + File.separator + "downloads";
-            File downloadDir = new File(downloadPath);
-            if (!downloadDir.exists()) downloadDir.mkdir();
-
-//            Map<String, Object> prefs = new HashMap<>();
-//
-//            prefs.put("profile.default_content_settings.popups", 0);
-//            prefs.put("download.directory_upgrade", true);
-//            prefs.put("download.default_directory", downloadPath);
-//            prefs.put("download.prompt_for_download", false);
-//
-//            prefs.put("credentials_enable_service", false);
-//            // safe browsing
-//            prefs.put("safebrowsing.enabled", "false");
-//
-//            prefs.put("profile.password_manager_enabled", false);
-
-            //options.setExperimentalOption("prefs", prefs);
-
-            //options.addArguments("--incognito");
+            ChromeOptions options = new ChromeOptions();
             options.setExperimentalOption("prefs", getChromePrefs(downloadPath));
-            //options.addArguments("--incognito");
-            driver = new ChromeDriver(options);
-            /// //////////////////
-
-
-        } else if (BrowserName.trim().equalsIgnoreCase("firefox")) {
+            webDriver = new ChromeDriver(options);
+        } else if (browser.equalsIgnoreCase("firefox")) {
             WebDriverManager.firefoxdriver().setup();
-            driver = new FirefoxDriver();
-        } else if (BrowserName.trim().equalsIgnoreCase("edge")) {
+            webDriver = new FirefoxDriver();
+        } else if (browser.equalsIgnoreCase("edge")) {
             WebDriverManager.edgedriver().setup();
-            driver = new EdgeDriver();
-        } else if (BrowserName.trim().equalsIgnoreCase("remote")) {
-
-  //      driver = new RemoteWebDriver(new URL("http://localhost:4444/wd/hub"));
-        }else{
-            System.out.print(" browser name not correct!!");
+            webDriver = new EdgeDriver();
+        } else {
+            throw new IllegalArgumentException("Unsupported browser name: " + browser);
         }
-        driver.get(URL);
-        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(30));
-        driver.manage().window().maximize();
-        driver.manage().deleteAllCookies();
+
+        webDriver.manage().window().maximize();
+        webDriver.manage().deleteAllCookies();
+        webDriver.get(URL);
+        driver.set(webDriver);
     }
 
-    public  static WebDriver  getDriver(){
-        if (driver==null){
+    public static WebDriver getDriver() {
+        if (driver.get() == null) {
             initiation();
         }
-        return driver;
+        return driver.get();
     }
+
     public static String getDownloadPath() {
         return downloadPath;
     }
-    // Inside DriverManager.java
 
     private static Map<String, Object> getChromePrefs(String downloadPath) {
         File downloadDir = new File(downloadPath);
-        if (!downloadDir.exists()) downloadDir.mkdir();
+        if (!downloadDir.exists()) {
+            downloadDir.mkdirs();
+        }
 
         Map<String, Object> prefs = new HashMap<>();
         prefs.put("profile.default_content_settings.popups", 0);
@@ -90,13 +67,16 @@ public class DriverManger {
         prefs.put("download.default_directory", downloadPath);
         prefs.put("download.prompt_for_download", false);
         prefs.put("credentials_enable_service", false);
-        prefs.put("safebrowsing.enabled", "false");
+        prefs.put("safebrowsing.enabled", false);
         prefs.put("profile.password_manager_enabled", false);
 
         return prefs;
     }
 
-    public static  void  closeDriver(){
-        driver.quit();
+    public static void closeDriver() {
+        if (driver.get() != null) {
+            driver.get().quit();
+            driver.remove();
+        }
     }
 }

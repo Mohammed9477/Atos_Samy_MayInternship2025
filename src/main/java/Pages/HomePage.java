@@ -8,7 +8,7 @@ import utilities.commonHelper.ElementHelper;
 public class HomePage {
     WebDriver driver ;
     By Signup_Login = By.linkText("Signup / Login");
-    By Product_page = By.xpath("//*[@id=\"header\"]/div/div/div/div[2]/div/ul/li[2]/a");
+    By Product_page = By.xpath("//a[@href='/products']");
     By contactUsBtn = By.xpath("//a[@href='/contact_us']");
     By logoutBtn = By.xpath("//a[@href='/logout']");
 

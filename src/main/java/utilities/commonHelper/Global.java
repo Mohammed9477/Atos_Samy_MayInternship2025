@@ -1,21 +1,23 @@
 package utilities.commonHelper;
 
 public class Global {
-    private static Global instance;
+    private static final ThreadLocal<Global> instance = ThreadLocal.withInitial(Global::new);
     private String password;
     private String name;
     private String mobileNumber;
     private String email;
     private String nid;
 
-    // Private constructor to prevent new instances
+    // Private constructor to prevent direct instantiation
     private Global() {}
-    // Singleton pattern
+
+    // Thread-safe per-thread instance
     public static Global getInstance() {
-        if (instance == null) {
-            instance = new Global();
-        }
-        return instance;
+        return instance.get();
+    }
+
+    public static void clear() {
+        instance.remove();
     }
     public void setPassword() {
         this.password = RandomSource.generateRandomPassword();

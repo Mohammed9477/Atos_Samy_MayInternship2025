@@ -11,18 +11,16 @@ public class DataProviderUtils {
     static String signUpDataFilePath = LoadProperties.SignUpDataPath;
     static String productDataFilePath = LoadProperties.ProductDataPath;
     static String checkoutDataFilePath = LoadProperties.CheckoutDataPath;
-    public static final String ContactUSDataPath = "src/test/resources/contactUs.json";
     static final String name = "signinData";
     @DataProvider(name = name)
     public static Iterator<Object[]> signinData() throws IOException {
-        signInDataFilePath = validateFilePath(signInDataFilePath);
-        return readData(signInDataFilePath);
+        return readData(validateFilePath(signInDataFilePath));
     }
 
 
     @DataProvider(name = "contactusData")
     public static Iterator<Object[]> contactusData() throws IOException {
-        return readData(validateFilePath(ContactUSDataPath));
+        return readData(validateFilePath(contactUsDataFilePath));
     }
 
     @DataProvider(name = "paymentData")
@@ -44,19 +42,20 @@ public class DataProviderUtils {
 
 
     private static String validateFilePath(String filePath) {
-        if (filePath == null || filePath.isEmpty()) {
+        if (filePath == null || filePath.trim().isEmpty()) {
             throw new IllegalArgumentException("File path cannot be null or empty");
         }
-        return filePath.toLowerCase(Locale.ROOT);
+        return filePath.trim();
     }
 
 
     private static Iterator<Object[]> readData(String filePath) throws IOException {
-        if (filePath.endsWith(".csv")) {
+        String lowerPath = filePath.toLowerCase(Locale.ROOT);
+        if (lowerPath.endsWith(".csv")) {
             return CSVReaderUtil.readCSV(filePath);
-        } else if (filePath.endsWith(".xlsx")) {
+        } else if (lowerPath.endsWith(".xlsx")) {
             return ExcelReaderUtil.readExcel(filePath);
-        } else if (filePath.endsWith(".json")) {
+        } else if (lowerPath.endsWith(".json")) {
             return JSONReaderUtil.readJson(filePath);
         } else {
             throw new IllegalArgumentException("Unsupported file format: " + filePath);
